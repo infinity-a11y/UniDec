@@ -20,14 +20,14 @@
 int check_group(const hid_t file_id, char *dataname)
 {
 	const int status = H5Lexists(file_id, dataname, H5P_DEFAULT);
-	if (status == 0) { printf("Dataset %s does not exist. Error.\n", dataname); exit(12); }
+	if (status == 0) { UD_PRINTF("Dataset %s does not exist. Error.\n", dataname); UD_EXIT(12); }
 	return status;
 }
 
 int check_group_noexit(const hid_t file_id, char* dataname, const int silent)
 {
 	const int status = H5Lexists(file_id, dataname, H5P_DEFAULT);
-	if (status == 0 && silent==0) { printf("Dataset %s does not exist.\n", dataname);}
+	if (status == 0 && silent==0) { UD_PRINTF("Dataset %s does not exist.\n", dataname);}
 	return status;
 }
 
@@ -261,7 +261,7 @@ int int_attr(const hid_t file_id, const char *gname, char * attr_name, int value
 	int attr[1] = { 0 };
 	if (x == 1){
 		const herr_t y = H5LTget_attribute_int(file_id, gname, attr_name, attr);
-		if (y < 0) { printf("Error with: %s\n", attr_name); }
+		if (y < 0) { UD_PRINTF("Error with: %s\n", attr_name); }
 		else{ value = attr[0]; }
 	}
 	H5Gclose(dset_id);
@@ -275,7 +275,7 @@ float float_attr(const hid_t file_id, const char *gname, char * attr_name, float
 	float attr[1] = { 0 };
 	if (x == 1){
 		const herr_t y = H5LTget_attribute_float(file_id, gname, attr_name, attr);
-		if (y < 0) { printf("Error with: %s\n", attr_name); }
+		if (y < 0) { UD_PRINTF("Error with: %s\n", attr_name); }
 		else { value = attr[0]; }
 	}
 	H5Gclose(dset_id);

@@ -104,8 +104,8 @@ Config get_global_min_max(int argc, char* argv[], Config config, const char* dty
 			float* temp = calloc(fallback_len, sizeof(float));
 			float* tempaxis = calloc(fallback_len, sizeof(float));
 			if (temp == NULL || tempaxis == NULL) {
-				printf("Error allocating memory for %s bounds\n", outdat);
-				exit(1);
+				UD_PRINTF("Error allocating memory for %s bounds\n", outdat);
+				UD_EXIT(1);
 			}
 			mh5readfile2d(config.file_id, outdat, fallback_len, tempaxis, temp);
 			templen = fallback_len;
@@ -164,11 +164,11 @@ void make_grid(int argc, char *argv[], Config config, const char *dtype, const c
 		maxval = config.maxmz;
 		binval = config.mzres;
 		if (maxval < minval || (maxval > minval && binval <= 0)) {
-			fprintf(stderr, "Unable to determine m/z grid spacing from processed spectra\n");
-			exit(1);
+			UD_EPRINTF("Unable to determine m/z grid spacing from processed spectra\n");
+			UD_EXIT(1);
 		}
 	}
-	printf("Template: %f to %f by %f\n", minval, maxval, binval);
+	UD_PRINTF("Template: %f to %f by %f\n", minval, maxval, binval);
 
 	int mlen = 1;
 	if (maxval != minval) {
@@ -189,8 +189,8 @@ void make_grid(int argc, char *argv[], Config config, const char *dtype, const c
 	masssum = calloc(mlen, sizeof(float));
 	if (massgrid == NULL || massaxis == NULL || masssum == NULL)
 	{
-		printf("Error allocating memory for mass grid, axis, or sum\n");
-		exit(1);
+		UD_PRINTF("Error allocating memory for mass grid, axis, or sum\n");
+		UD_EXIT(1);
 	}
 
 	for (int i = 0; i < mlen; i++)
@@ -215,8 +215,8 @@ void make_grid(int argc, char *argv[], Config config, const char *dtype, const c
 		tempaxis = calloc(templen, sizeof(float));
 		if (temp == NULL || tempaxis == NULL)
 		{
-			printf("Error allocating memory for %s\n", outdat);
-			exit(1);
+			UD_PRINTF("Error allocating memory for %s\n", outdat);
+			UD_EXIT(1);
 		}
 
 		mh5readfile2d(config.file_id, outdat, templen, tempaxis, temp);
@@ -238,15 +238,15 @@ void make_grid(int argc, char *argv[], Config config, const char *dtype, const c
 	//Write data to processed_data
 	strcpy(dataset, "/ms_dataset");
 	strjoin(dataset, out1, outdat);
-	printf("\tWriting to: %s\n", outdat);
+	UD_PRINTF("\tWriting to: %s\n", outdat);
 	mh5writefile1d(config.file_id, outdat, mlen*num, massgrid);
 
 	strjoin(dataset, out2, outdat);
-	printf("\tWriting to: %s\n", outdat);
+	UD_PRINTF("\tWriting to: %s\n", outdat);
 	mh5writefile1d(config.file_id, outdat, mlen, massaxis);
 
 	strjoin(dataset, out3, outdat);
-	printf("\tWriting to: %s\n", outdat);
+	UD_PRINTF("\tWriting to: %s\n", outdat);
 	if(config.datanorm ==1){
 		norm1d(masssum, mlen);
 	}
@@ -267,7 +267,7 @@ void make_grid(int argc, char *argv[], Config config, const char *dtype, const c
 
 	clock_t end = clock();
 	float totaltime = (float)(end - starttime) / CLOCKS_PER_SEC;
-	printf("Done in %f seconds\n", totaltime);
+	UD_PRINTF("Done in %f seconds\n", totaltime);
 
 }
 
@@ -511,7 +511,7 @@ float extract_switch(Config config, const float peak, const float* xvals, const 
 {
 	float output = 0;
 	if (config.exwindow == 0) { config.exchoice = 0;
-	printf("Window is set to 0, defaulting to the height extraction.\n");
+	UD_PRINTF("Window is set to 0, defaulting to the height extraction.\n");
 	}
 // 	if (config.exchoice == 0 && config.exwindow > 0) { printf("Window > 0, but choice set to height. Ignoring window.\n"); }
 
@@ -569,7 +569,7 @@ float extract_switch(Config config, const float peak, const float* xvals, const 
 		output = extract_estimated_area(config, peak, xvals, yvals, length);
 		break;
 	default:
-		printf("Invalid Extraction Choice: %d\n", config.exchoice);
+		UD_PRINTF("Invalid Extraction Choice: %d\n", config.exchoice);
 		output = 0;
 	}
 	return output;
@@ -589,8 +589,8 @@ void peak_extracts(Config config, const float *peakx, hid_t file_id, const char 
 	int newlen = plen * num;
 	extracts = calloc(newlen, sizeof(float));
 	if (extracts == NULL) {
-		printf("Error allocating memory for peak extracts\n");
-		exit(11);
+		UD_PRINTF("Error allocating memory for peak extracts\n");
+		UD_EXIT(11);
 	}
 
 	float *merged_axis = NULL;
@@ -647,8 +647,8 @@ void peak_extracts(Config config, const float *peakx, hid_t file_id, const char 
 			tempaxis = calloc(templen, sizeof(float));
 			if (temp == NULL || tempaxis == NULL)
 			{
-				printf("Error allocating memory for %s\n", outdat);
-				exit(11);
+				UD_PRINTF("Error allocating memory for %s\n", outdat);
+				UD_EXIT(11);
 			}
 			mh5readfile2d(file_id, outdat, templen, tempaxis, temp);
 		}
@@ -719,7 +719,7 @@ void peak_extracts(Config config, const float *peakx, hid_t file_id, const char 
 		strjoin(dataset, "/ultraextracts", outdat);
 	else
 		strjoin(dataset, "/extracts", outdat);
-	printf("\tWriting Extracts to: %s\t%d %d %f %f\n", outdat, config.exchoice, config.exnorm, config.exwindow, config.exthresh);
+	UD_PRINTF("\tWriting Extracts to: %s\t%d %d %f %f\n", outdat, config.exchoice, config.exnorm, config.exwindow, config.exthresh);
 	mh5writefile2d_grid(file_id, outdat, num, plen, extracts);
 
 	free(extracts);
@@ -742,7 +742,7 @@ void get_all_peaks(int argc, char *argv[], Config config)
 		strcat(dataset, strval);
 
 		strjoin(dataset, "/mass_data", outdat);
-		if (config.silent == 0) { printf("Processing HDF5 Data: %s\n", outdat); }
+		if (config.silent == 0) { UD_PRINTF("Processing HDF5 Data: %s\n", outdat); }
 
 		int mlen = mh5getfilelength(config.file_id, outdat);
 
@@ -753,8 +753,8 @@ void get_all_peaks(int argc, char *argv[], Config config)
 		masssum = calloc(mlen, sizeof(float));
 		if (massaxis == NULL || masssum == NULL)
 		{
-			printf("Error allocating memory for mass axis or sum\n");
-			exit(11);
+			UD_PRINTF("Error allocating memory for mass axis or sum\n");
+			UD_EXIT(11);
 		}
 
 		mh5readfile2d(config.file_id, outdat, mlen, massaxis, masssum);
@@ -765,8 +765,8 @@ void get_all_peaks(int argc, char *argv[], Config config)
 		peaky = calloc(mlen, sizeof(float));
 		if (peakx == NULL || peaky == NULL)
 		{
-			printf("Error allocating memory for peak x or y values\n");
-			exit(11);
+			UD_PRINTF("Error allocating memory for peak x or y values\n");
+			UD_EXIT(11);
 		}
 
 		int plen = peak_detect(massaxis, masssum, mlen, config.peakwin,
@@ -776,8 +776,8 @@ void get_all_peaks(int argc, char *argv[], Config config)
 		float * py = realloc(peaky, plen * sizeof(float));
 		if (px == NULL || py == NULL)
 		{
-			printf("Error reallocating memory for peak x or y values\n");
-			exit(11);
+			UD_PRINTF("Error reallocating memory for peak x or y values\n");
+			UD_EXIT(11);
 		}
 		peakx = px;
 		peaky = py;
@@ -785,7 +785,7 @@ void get_all_peaks(int argc, char *argv[], Config config)
 		peak_norm(peaky, plen, config.peaknorm);
 
 		strjoin(dataset, "/peakdata", outdat);
-		if (config.silent == 0) { printf("\tWriting %d Peaks to: %s\n", plen, outdat); }
+		if (config.silent == 0) { UD_PRINTF("\tWriting %d Peaks to: %s\n", plen, outdat); }
 		mh5writefile2d(config.file_id, outdat, plen, peakx, peaky);
 
 		free(peakx);
@@ -805,7 +805,7 @@ void get_peaks(int argc, char *argv[], Config config, int ultra)
 		strcpy(dataset, "/ms_dataset");
 		strjoin(dataset, "/mass_axis", outdat);
 		if (config.silent == 0) {
-			printf("Processing HDF5 Data: %s\n", outdat);
+			UD_PRINTF("Processing HDF5 Data: %s\n", outdat);
 		}
 
 		int mlen = mh5getfilelength(config.file_id, outdat);
@@ -817,8 +817,8 @@ void get_peaks(int argc, char *argv[], Config config, int ultra)
 		masssum = calloc(mlen, sizeof(float));
 		if (massaxis == NULL || masssum == NULL)
 		{
-			printf("Error allocating memory for mass axis or sum\n");
-			exit(11);
+			UD_PRINTF("Error allocating memory for mass axis or sum\n");
+			UD_EXIT(11);
 		}
 
 		mh5readfile1d(config.file_id, outdat, massaxis);
@@ -832,8 +832,8 @@ void get_peaks(int argc, char *argv[], Config config, int ultra)
 		peaky = calloc(mlen, sizeof(float));
 		if (peakx == NULL || peaky == NULL)
 		{
-			printf("Error allocating memory for peak x or y values\n");
-			exit(11);
+			UD_PRINTF("Error allocating memory for peak x or y values\n");
+			UD_EXIT(11);
 		}
 		float* dscores = NULL;
 		float* numerators = NULL;
@@ -852,8 +852,8 @@ void get_peaks(int argc, char *argv[], Config config, int ultra)
 		if (px == NULL || py == NULL || dscores == NULL ||
 			(config.rawflag <= 1 && (numerators == NULL || denominators == NULL)))
 		{
-			printf("Error allocating memory for peak x, y, scores, numerators, or denominators\n");
-			exit(11);
+			UD_PRINTF("Error allocating memory for peak x, y, scores, numerators, or denominators\n");
+			UD_EXIT(11);
 		}
 		peakx = px;
 		peaky = py;
@@ -870,8 +870,8 @@ void get_peaks(int argc, char *argv[], Config config, int ultra)
 				//Create a temp array
 				float* tempdscores = calloc(plen, sizeof(float));
 				if (tempdscores == NULL) {
-					printf("Error allocating memory for temporary peak scores\n");
-					exit(11);
+					UD_PRINTF("Error allocating memory for temporary peak scores\n");
+					UD_EXIT(11);
 				}
 
 				//Import everything
@@ -902,7 +902,7 @@ void get_peaks(int argc, char *argv[], Config config, int ultra)
 					}
 				}
 				else if (config.silent == 0) {
-					printf("Missing deconvolution outputs. No scores will be provided. To get scores, turn off Fast Profile/Fast Centroid and try deconvolving again.");
+					UD_PRINTF("Missing deconvolution outputs. No scores will be provided. To get scores, turn off Fast Profile/Fast Centroid and try deconvolving again.");
 				}
 
 				//Free things
@@ -923,14 +923,14 @@ void get_peaks(int argc, char *argv[], Config config, int ultra)
 		strjoin(dataset, "/peakdata", outdat);
 
 		if (config.silent == 0) {
-			printf("\tWriting %d Peaks to: %s\n", plen, outdat);
+			UD_PRINTF("\tWriting %d Peaks to: %s\n", plen, outdat);
 		}
 
 		int newlen = plen * 3;
 		float *ptemp = calloc(newlen, sizeof(float));
 		if (ptemp == NULL) {
-			fprintf(stderr, "Memory allocation failed for %d floats\n", newlen);
-			exit(11);
+			UD_EPRINTF("Memory allocation failed for %d floats\n", newlen);
+			UD_EXIT(11);
 		}
 
 		for (int i = 0; i < plen; i++) {
@@ -956,15 +956,15 @@ void get_peaks(int argc, char *argv[], Config config, int ultra)
 	else {
 		strcpy(dataset, "/peaks");
 		strjoin(dataset, "/ultrapeakdata", outdat);
-		printf("Importing Peaks: %s\n", outdat);
+		UD_PRINTF("Importing Peaks: %s\n", outdat);
 
 		int plen = mh5getfilelength(config.file_id, outdat);
 		float *peakx = NULL;
 		peakx = calloc(plen, sizeof(float));
 		if (peakx == NULL)
 		{
-			printf("Error allocating memory for peak x values\n");
-			exit(11);
+			UD_PRINTF("Error allocating memory for peak x values\n");
+			UD_EXIT(11);
 		}
 		mh5readfile1d(config.file_id, outdat, peakx);
 

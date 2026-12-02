@@ -77,7 +77,7 @@ void get_fwhms(Config config, const int plen, const int mlen, const float* massa
 		}
 		else
 		{
-			printf("Warning: FWHM was 0.\n");
+			UD_PRINTF("Warning: FWHM was 0.\n");
 			//mlow = peak - config.massbins * 3;
 			//mhigh = peak + config.massbins * 3;
 		}
@@ -154,7 +154,7 @@ float single_fwhm(Config config, const int mlen, const float* massaxis, const fl
 	}
 	else
 	{
-		printf("Warning: FWHM was 0.\n");
+		UD_PRINTF("Warning: FWHM was 0.\n");
 	}
 	fwhm = mhigh - mlow;
 	// printf("FWHM is %f\n", fwhm);
@@ -249,8 +249,8 @@ float mscore(Config config, const int mlen, const float* massaxis, const float* 
 		if (window <= 0) { return 0; }
 		float* summed = calloc(window, sizeof(float));
 		if (summed == NULL) {
-			printf("Error allocating memory for MScore.\n");
-			exit(1);
+			UD_PRINTF("Error allocating memory for MScore.\n");
+			UD_EXIT(1);
 		}
 
 		float sumall = 0;
@@ -450,8 +450,8 @@ float score_from_peaks(const int plen, const float *peakx, const float *peaky, f
 	badfwhm = calloc(plen, sizeof(int));
 	if (fwhmlow == NULL || fwhmhigh == NULL || badfwhm == NULL || peakx == NULL || peaky == NULL || dscores == NULL)
 	{
-		printf("Error allocating memory for FWHM arrays.\n");
-		exit(1);
+		UD_PRINTF("Error allocating memory for FWHM arrays.\n");
+		UD_EXIT(1);
 	}
 
 	get_fwhms(config, plen, decon->mlen, decon->massaxis, decon->massaxisval, peakx, fwhmlow, fwhmhigh, badfwhm);
@@ -481,7 +481,7 @@ float score_from_peaks(const int plen, const float *peakx, const float *peaky, f
 		if (dsc > threshold)
 		{
 			if (config.silent == 0) {
-				printf("Peak: Mass: %f Int: %f DScore: %f \n", peakx[i], peaky[i], dsc);
+				UD_PRINTF("Peak: Mass: %f Int: %f DScore: %f \n", peakx[i], peaky[i], dsc);
 			}
 			//printf("Peak: Mass:%f Int:%f M:%f U:%f CS:%f F:%f D: %f \n", peakx[i], peaky[i], msc, usc, cssc, fsc, dsc);
 			numerator += ival * ival * dsc;
@@ -504,17 +504,17 @@ int peaks_no_score(const Config config, Decon* decon, const int silent) {
 	decon->plen = plen;
 
 	if (plen == 0) {
-		if (silent == 0) { printf("No peaks detected.\n"); }
+		if (silent == 0) { UD_PRINTF("No peaks detected.\n"); }
 		return 0;
 	}
-	if (silent == 0) { printf("Detected %d peaks. Settings: %f %f \n", plen, config.peakwin, config.peakthresh); }
+	if (silent == 0) { UD_PRINTF("Detected %d peaks. Settings: %f %f \n", plen, config.peakwin, config.peakthresh); }
 	decon->peakx = realloc(decon->peakx, plen * sizeof(float));
 	decon->peaky = realloc(decon->peaky, plen * sizeof(float));
 	decon->dscores = calloc(plen, sizeof(float));
 
 	if (decon->peakx == NULL || decon->peaky == NULL || decon->dscores == NULL){
-		printf("Error setting up peaks for scoring.\n");
-		exit(1);
+		UD_PRINTF("Error setting up peaks for scoring.\n");
+		UD_EXIT(1);
 	}
 
 	peak_norm(decon->peaky, plen, config.peaknorm);
@@ -530,7 +530,7 @@ float score(const Config config, Decon *decon, const Input inp, const float thre
 	if (plen == 0) { return 0; }
 
 	float uniscore = score_from_peaks(plen, decon->peakx, decon->peaky, decon->dscores, config, decon, inp, threshold);
-	if (silent == 0) { printf("Average Peaks Score (UniScore): %f\n", uniscore); }
+	if (silent == 0) { UD_PRINTF("Average Peaks Score (UniScore): %f\n", uniscore); }
 
 	return uniscore;
 }
@@ -590,7 +590,7 @@ void get_scan_scores(int argc, char* argv[], Config config)
 		else
 		{
 			peaks_no_score(config, &decon, config.silent);
-			if (config.silent == 0) { printf("Missing deconvolution outputs. Writing without scores.\nTo get scores, turn off Fast Profile/Fast Centroid and try deconvolving again."); }
+			if (config.silent == 0) { UD_PRINTF("Missing deconvolution outputs. Writing without scores.\nTo get scores, turn off Fast Profile/Fast Centroid and try deconvolving again."); }
 			WritePeaks(config, &decon);
 		}
 
