@@ -2,6 +2,7 @@
 // Created by mm96978 on 7/8/2025.
 //
 
+#include <stdbool.h>
 #include "UD_score.h"
 
 void get_fwhms(Config config, const int plen, const int mlen, const float* massaxis, const float* masssum, const float* peakx, float* fwhmlow, float* fwhmhigh, int* badfwhm)
