@@ -565,6 +565,12 @@ int run_unidec_core(Config config, Input inp, Decon *decon, const int verbose) {
 	//Run the main Deconvolution
 	*decon = MainDeconvolution(config, inp, config.silent);
 
+	// SetupInputs() allocated mtab and barr in this function's copy of inp,
+	// which the caller never sees. Decon keeps no pointer to them, so free
+	// them here; otherwise every call leaks both arrays.
+	free(inp.mtab);
+	free(inp.barr);
+
 	if (verbose == 1) { printf("Decon Done\n"); }
 	return 0;
 }
