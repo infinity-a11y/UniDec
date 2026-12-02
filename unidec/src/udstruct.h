@@ -40,6 +40,7 @@
 #endif
 
 #include "hdf5.h"
+#include "udcompat.h"
 
 typedef struct Input Input;
 
