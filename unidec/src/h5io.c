@@ -436,3 +436,17 @@ int question_rawgrid(const hid_t file_id)
 	return int_attr(file_id, "/config", "gridsflag", 0);
 }
 
+hid_t mh5openfile(const char *filename)
+{
+	return H5Fopen(filename, H5F_ACC_RDWR, H5P_DEFAULT);
+}
+
+void mh5closefile(const hid_t file_id)
+{
+	H5Fclose(file_id);
+}
+
+int mh5pathvalid(const hid_t file_id, const char *path)
+{
+	return (int)H5LTpath_valid(file_id, path, 1);
+}

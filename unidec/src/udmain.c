@@ -576,7 +576,7 @@ int run_unidec(int argc, char *argv[], Config config) {
 	starttime = clock();
 	const int owns_hdf5_file = config.filetype == 1 && config.metamode == -2;
 	if (owns_hdf5_file) {
-		config.file_id = H5Fopen(argv[1], H5F_ACC_RDWR, H5P_DEFAULT);
+		config.file_id = mh5openfile(argv[1]);
 		if (config.file_id < 0) { return 2; }
 	}
 
@@ -609,7 +609,7 @@ int run_unidec(int argc, char *argv[], Config config) {
 	//Free memory
 	FreeInputs(inp);
 	FreeDecon(decon);
-	if (owns_hdf5_file) { H5Fclose(config.file_id); }
+	if (owns_hdf5_file) { mh5closefile(config.file_id); }
 
 	//printf("Error in the Fit: %f\n", decon.error);
 

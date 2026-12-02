@@ -602,7 +602,7 @@ void peak_extracts(Config config, const float *peakx, hid_t file_id, const char 
 	strcpy(merged_axis_path, "/ms_dataset/mass_axis");
 	strcpy(merged_grid_path, "/ms_dataset/mass_grid");
 	if (strcmp(dtype, "/mass_data") == 0 &&
-		H5LTpath_valid(file_id, merged_axis_path, 1) && H5LTpath_valid(file_id, merged_grid_path, 1)) {
+		mh5pathvalid(file_id, merged_axis_path) && mh5pathvalid(file_id, merged_grid_path)) {
 		merged_len = mh5getfilelength(file_id, merged_axis_path);
 		const int merged_grid_len = mh5getfilelength(file_id, merged_grid_path);
 		if (merged_len > 0 && merged_grid_len == merged_len * num) {
