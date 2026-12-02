@@ -39,7 +39,15 @@
     #include <io.h>
 #endif
 
-#include "hdf5.h"
+#ifndef UNIDEC_NO_HDF5
+    #include "hdf5.h"
+#else
+    // Without HDF5, Config.file_id is never used. Keep it the same size
+    // as HDF5's own hid_t (int64_t since HDF5 1.10) so the struct layout
+    // seen by the Python ctypes wrapper does not change.
+    #include <stdint.h>
+    typedef int64_t hid_t;
+#endif
 #include "udcompat.h"
 
 typedef struct Input Input;

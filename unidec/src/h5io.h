@@ -9,8 +9,10 @@
 #include <stdlib.h>
 #include <math.h>
 #include <limits.h>
-#include "hdf5.h"
-#include "hdf5_hl.h"
+#ifndef UNIDEC_NO_HDF5
+    #include "hdf5.h"
+    #include "hdf5_hl.h"
+#endif
 #include "udstruct.h"
 
 int check_group(const hid_t file_id, char *dataname);
