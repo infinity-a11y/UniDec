@@ -492,6 +492,9 @@ float score_from_peaks(const int plen, const float *peakx, const float *peaky, f
 	//printf("R Squared: %f\n", decon->rsquared);
 
 	if (denominator != 0) { uniscore = decon->rsquared * numerator / denominator; }
+	free(fwhmlow);
+	free(fwhmhigh);
+	free(badfwhm);
 	return uniscore;
 }
 
