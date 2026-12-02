@@ -56,6 +56,7 @@ add_library(unideclib SHARED udmain.c udmain.h
         UniDecIM.h
         udinterface.cpp
         udinterface.hpp
+        unidec_api.h
 )
 #target_include_directories(unideclib INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 add_executable(unidec
