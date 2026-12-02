@@ -4,7 +4,6 @@
 
 #include "udstruct.h"
 #include "udinterface.hpp"
-#include <Rcpp.h>
 
 // Function to convert CPP InputVec to C Input struct
 void ConvertToCInput(const InputVec * inputVec, Input * inputC) {
@@ -44,8 +43,6 @@ DeconVec ConvertToCPPDecon(const Decon * deconC) {
     return deconVec;
 }
 
-extern "C" int run_unidec_core(Config config, Input inp, Decon *decon, const int verbose);
-
 // Main interface function to run deconvolution
 DeconVec RunDeconvolution(Config * config, InputVec * inputVec, int verbose) {
     Input inputC = InitInputs();
@@ -56,7 +53,7 @@ DeconVec RunDeconvolution(Config * config, InputVec * inputVec, int verbose) {
     SetupZtab(*config, &inputC);
     // Print lengthmz and ztab[1] for debugging
     // Rprintf( "Lengthmz: %d, Ztab[1]: %d\n", config->lengthmz, inputC.nztab[1]);
-    run_unidec_core(*config, inputC, &deconC, verbose, 0);
+    run_unidec_core(*config, inputC, &deconC, verbose);
     DeconVec deconVec = ConvertToCPPDecon(&deconC);
     return deconVec;
 }
