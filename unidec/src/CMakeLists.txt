@@ -34,6 +34,7 @@ message(STATUS "HDF5 version: ${HDF5_VERSION}")
 message(STATUS "HDF5 include directories: ${HDF5_INCLUDE_DIRS}")
 
 add_library(unideclib SHARED udmain.c udmain.h
+        udcompat.h
         udtools.c
         udtools.h
         udstruct.c
@@ -61,6 +62,7 @@ add_library(unideclib SHARED udmain.c udmain.h
 add_executable(unidec
         UniDec.c
         UniDec.h
+        udcompat.h
         udtools.c
         udtools.h
         udstruct.c
