@@ -48,13 +48,17 @@ DeconVec RunDeconvolution(Config * config, InputVec * inputVec, int verbose) {
     Input inputC = InitInputs();
     ConvertToCInput(inputVec, &inputC);
     PostImport(config);
-    Decon deconC;
+    Decon deconC = InitDecon();
     // Print startz from config for debugging
     SetupZtab(*config, &inputC);
     // Print lengthmz and ztab[1] for debugging
     // Rprintf( "Lengthmz: %d, Ztab[1]: %d\n", config->lengthmz, inputC.nztab[1]);
     run_unidec_core(*config, inputC, &deconC, verbose);
     DeconVec deconVec = ConvertToCPPDecon(&deconC);
+    // The results are copied into deconVec, so release the C buffers.
+    // dataMZ/dataInt belong to inputVec and must not be freed here.
+    FreeDecon(deconC);
+    free(inputC.nztab);
     return deconVec;
 }
 
