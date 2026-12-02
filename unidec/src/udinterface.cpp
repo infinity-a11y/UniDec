@@ -47,13 +47,14 @@ DeconVec ConvertToCPPDecon(const Decon * deconC) {
 DeconVec RunDeconvolution(Config * config, InputVec * inputVec, int verbose) {
     Input inputC = InitInputs();
     ConvertToCInput(inputVec, &inputC);
-    PostImport(config);
+    // PostImport() is not idempotent (for example, it converts a Gaussian
+    // FWHM to sigma in place), so apply it to a copy. The caller's Config
+    // stays unchanged and repeated calls give the same result.
+    Config configC = *config;
+    PostImport(&configC);
     Decon deconC = InitDecon();
-    // Print startz from config for debugging
-    SetupZtab(*config, &inputC);
-    // Print lengthmz and ztab[1] for debugging
-    // Rprintf( "Lengthmz: %d, Ztab[1]: %d\n", config->lengthmz, inputC.nztab[1]);
-    run_unidec_core(*config, inputC, &deconC, verbose);
+    SetupZtab(configC, &inputC);
+    run_unidec_core(configC, inputC, &deconC, verbose);
     DeconVec deconVec = ConvertToCPPDecon(&deconC);
     // The results are copied into deconVec, so release the C buffers.
     // dataMZ/dataInt belong to inputVec and must not be freed here.
